@@ -1,0 +1,45 @@
+# Levantar: docker compose up --build -d
+# Web: http://localhost:4380 · Postgres: localhost:5544
+name: casamiento
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: boda
+      POSTGRES_DB: boda
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta el archivo .env. Copialo de .env.example}
+      PGPORT: 5544
+    ports:
+      - "127.0.0.1:5544:5544"
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./db/ejemplo.sql:/docker-entrypoint-initdb.d/2-ejemplo.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boda -d boda -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://boda:${DB_PASSWORD}@db:5544/boda
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Falta SESSION_SECRET en .env}
+      SITE_URL: ${SITE_URL:-http://localhost:4380}
+      CABECERA_IP: ${CABECERA_IP:-}
+      CBU: ${CBU:-}
+      CBU_ALIAS: ${CBU_ALIAS:-}
+      CBU_TITULAR: ${CBU_TITULAR:-}
+    ports:
+      - "4380:4380"
+
+volumes:
+  datos:

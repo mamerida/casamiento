@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Firulete from '../components/Firulete.astro';
+import Confirmar from '../components/Confirmar.tsx';
+import { leerPrecio } from '../lib/estado.ts';
+import '../styles/confirmar.css';
+
+const { valorHoy } = await leerPrecio();
+---
+<Base titulo="Confirmá tu asistencia | Marito y Anabella" descripcion="Contanos si venís al casamiento de Marito y Anabella, el 15 de agosto de 2027." color="#c9efdc">
+  <main class="confirma">
+    <a class="volver" href="/">Volver a la invitación</a>
+    <Firulete modelo="corona" alCargar />
+    <h1 class="titulo">¿Venís?</h1>
+    <Confirmar client:load valor={valorHoy} />
+  </main>
+</Base>

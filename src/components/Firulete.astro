@@ -1,0 +1,49 @@
+---
+import { dibujar, MODELOS } from '../lib/firulete.ts';
+
+interface Props {
+  modelo: keyof typeof MODELOS;
+  class?: string;
+  /** Se dibuja solo al cargar, en vez de seguir el scroll. */
+  alCargar?: boolean;
+}
+const { modelo, class: clase, alCargar = false } = Astro.props;
+const { espejo, trazos } = MODELOS[modelo]!;
+const dibujos = trazos.map(dibujar);
+let [x0, y0, x1, y1] = [0, 1, 2, 3].map((i) =>
+  (i < 2 ? Math.min : Math.max)(...dibujos.map((d) => d.caja[i]!)),
+) as [number, number, number, number];
+if (espejo) { x1 = Math.max(x1, -x0); x0 = -x1; }
+const id = `f${Math.random().toString(36).slice(2, 8)}`;
+---
+<svg
+  class:list={['firulete', clase]}
+  data-dibujar={alCargar ? undefined : ''}
+  data-al-cargar={alCargar ? '' : undefined}
+  viewBox={`${x0 - 8} ${y0 - 8} ${x1 - x0 + 16} ${y1 - y0 + 16}`}
+  aria-hidden="true"
+>
+  <defs>
+    {dibujos.map((d, i) => (
+      <mask id={`${id}-${i}`} maskUnits="userSpaceOnUse" x={x0 - 8} y={y0 - 8} width={x1 - x0 + 16} height={y1 - y0 + 16}>
+        <path class="pluma" d={d.centro} pathLength="1" stroke-width={d.ancho} style={`--i:${i}`} />
+      </mask>
+    ))}
+    <g id={id}>
+      {dibujos.map((d, i) => <path d={d.relleno} mask={`url(#${id}-${i})`} />)}
+    </g>
+  </defs>
+  <use href={`#${id}`} />
+  {espejo && <use href={`#${id}`} transform="scale(-1 1)" />}
+</svg>
+
+<style is:global>
+  .firulete { fill: var(--violeta); overflow: visible; pointer-events: none; }
+  .firulete .pluma { fill: none; stroke: #fff; stroke-linecap: round; }
+  .js .firulete .pluma { stroke-dasharray: 1 1.1; stroke-dashoffset: calc(1.02 - 1.02 * clamp(0, (var(--d, 0) - var(--i) * .16) * 1.5, 1)); }
+  .js .firulete[data-al-cargar] .pluma { stroke-dashoffset: 1.02; animation: escribir 2.4s calc(.3s + var(--i) * .5s) cubic-bezier(.4, 0, .2, 1) forwards; }
+  @keyframes escribir { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .js .firulete .pluma, .js .firulete[data-al-cargar] .pluma { stroke-dashoffset: 0; animation: none; }
+  }
+</style>

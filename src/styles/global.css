@@ -1,0 +1,54 @@
+@import '@fontsource/berkshire-swash/latin-400.css';
+@import '@fontsource-variable/alegreya/wght.css';
+@import '@fontsource-variable/alegreya/wght-italic.css';
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-500.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+@import '@fontsource/alegreya-sans/latin-800.css';
+
+:root {
+  --rosa: #fbd3df;
+  --durazno: #ffd9c2;
+  --manteca: #fdeeb5;
+  --menta: #c9efdc;
+  --celeste: #c5e3fb;
+  --lila: #d9ccf8;
+  --tinta: #43264f;
+  --tinta-suave: #6b4c78;
+  --frambuesa: #b8306a;
+  /* Solo para los nombres y los firuletes. */
+  --violeta: #7431c4;
+  --papel: #fffdfb;
+  --letra: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
+  --titulo: 'Alegreya Variable', Georgia, serif;
+  --firma: 'Berkshire Swash', Georgia, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--rosa); color: var(--tinta); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.1875rem/1.5 var(--letra); font-variant-numeric: lining-nums; }
+h1, h2, h3, p, dl, dd, ul, ol, figure, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+.titulo { font: italic 500 clamp(2.4rem, 7.5vw, 4.75rem)/1.04 var(--titulo); letter-spacing: -0.015em; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 3rem;
+  padding: .55rem 1.5rem; border: 0; border-radius: 99px; background: var(--tinta); color: #fff;
+  font-weight: 700; text-decoration: none; transition: background .2s, transform .15s;
+}
+.boton:hover { background: #5c3869; }
+.boton:active { transform: scale(.97); }
+.boton[disabled] { opacity: .55; cursor: default; }
+.boton.claro { background: transparent; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); }
+.boton.claro:hover { background: #43264f14; }

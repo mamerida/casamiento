@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import { sitio } from '../lib/boda.ts';
+
+interface Props {
+  /** Título al compartir el link. */
+  titulo: string;
+  /** Nombre en la pestaña del navegador. */
+  pestana?: string;
+  descripcion: string;
+  indexar?: boolean;
+  color?: string;
+}
+const { titulo, pestana = 'Ana y Marito casamiento', descripcion, indexar = false, color = '#fbd3df' } = Astro.props;
+const base = sitio(Astro.url);
+const url = base + Astro.url.pathname;
+const imagen = `${base}/vista-previa.jpg`;
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pestana}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="robots" content={indexar ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'} />
+    <meta name="theme-color" content={color} />
+    <link rel="icon" href="/kuka.svg" type="image/svg+xml" />
+    {indexar && <link rel="canonical" href={url} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Marito y Anabella" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={imagen} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Marito y Anabella sonriendo en la montaña" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,154 @@
+---
+import Base from '../layouts/Base.astro';
+import Firulete from '../components/Firulete.astro';
+import Foto from '../components/Foto.astro';
+import Musica from '../components/Musica.tsx';
+import CuentaRegresiva from '../components/CuentaRegresiva.tsx';
+import { boda, fotoKuka, fotos, POR_VISITA, sitio } from '../lib/boda.ts';
+import { robar } from '../lib/mazo.ts';
+import '@fontsource/mansalva/latin-400.css';
+import '@fontsource-variable/big-shoulders/wght.css';
+import '../styles/invitacion.css';
+
+// Cada visita roba otras fotos. La cookie solo anota cuáles ya salieron.
+const { mano, vistas } = robar(fotos.map((f) => f.foto), Astro.cookies.get('fotos')?.value.split('.') ?? [], POR_VISITA);
+Astro.cookies.set('fotos', vistas.join('.'), { path: '/', maxAge: 60 * 60 * 24 * 365, httpOnly: true, sameSite: 'lax' });
+Astro.response.headers.set('Cache-Control', 'private, no-cache');
+const mazo = [...mano.map((m) => fotos.find((f) => f.foto === m)!), fotoKuka];
+
+const base = sitio(Astro.url);
+const titulo = 'Casamiento de Marito y Anabella | 15 de agosto de 2027';
+const descripcion = `¡Nos casamos! ${boda.nombresCompletos} te invitan el ${boda.fechaLarga} a las 13 h en ${boda.lugar}, ${boda.zona}. Confirmá tu asistencia.`;
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: `Casamiento de ${boda.nombresCompletos}`,
+  description: descripcion,
+  startDate: boda.inicio,
+  endDate: boda.fin,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  image: [`${base}/vista-previa.jpg`],
+  url: `${base}/`,
+  inLanguage: 'es-AR',
+  location: {
+    '@type': 'Place',
+    name: boda.lugar,
+    address: { '@type': 'PostalAddress', streetAddress: boda.direccion, addressRegion: boda.zona, addressCountry: 'AR' },
+    geo: { '@type': 'GeoCoordinates', latitude: boda.coordenadas.lat, longitude: boda.coordenadas.lon },
+    hasMap: boda.mapa,
+  },
+  organizer: { '@type': 'Person', name: boda.nombresCompletos, url: `${base}/` },
+};
+const pasteles = ['rosa', 'durazno', 'manteca', 'menta', 'celeste', 'lila'];
+const fuertes = ['#7a1231', '#b5471b', '#1d4a3a', '#123c69', '#3b1f63', '#17161c'];
+---
+<Base titulo={titulo} descripcion={descripcion} indexar>
+  <Fragment slot="head">
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <link rel="preload" as="image" href={`/fotos/${mazo[0]!.foto}.webp`} type="image/webp" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(datos).replace(/</g, '\\u003c')} />
+  </Fragment>
+
+  <Musica client:load />
+
+  <main>
+    <header class="portada" data-fondo="0.5:rosa">
+      <Firulete modelo="esquina" class="esquina a" alCargar />
+      <Firulete modelo="esquina" class="esquina b" alCargar />
+      <div class="portada-centro">
+        <p class="portada-previa">Nos casamos</p>
+        <h1><span>{boda.el}</span> <span class="y">y</span> <span>{boda.ella}</span></h1>
+        <p class="portada-datos">Domingo 15 de agosto de 2027, 13 h<br />{boda.lugar}</p>
+      </div>
+    </header>
+
+    <section class="robar">
+      <Firulete modelo="corona" class="ancho" />
+      <h2 class="titulo">Robá una foto</h2>
+      <p>El mazo se mezcla cada vez que entrás.</p>
+    </section>
+
+    <section class="mazo" data-mazo data-fondo="0.08:rosa 0.24:durazno 0.39:menta 0.54:celeste 0.69:lila 0.85:tormenta" aria-label="Fotos de Marito y Anabella">
+      <div class="mesa">
+        {mazo.map((f, i) => (
+          <Foto {...f} orden={i + 1}>
+            {f === fotoKuka && <><i class="ojo" style="left: 39.7%; top: 38.8%"></i><i class="ojo" style="left: 65%; top: 41.6%"></i></>}
+          </Foto>
+        ))}
+        <button type="button" class="seguir">Robá la siguiente</button>
+      </div>
+    </section>
+
+    <section class="cuando" data-fondo="0.45:manteca">
+      <Firulete modelo="lazo" class="medio" />
+      <h2 class="titulo">Domingo 15 de agosto, 13 h</h2>
+      <p class="lugar">{boda.lugar}, {boda.zona}</p>
+      <p>{boda.direccion}</p>
+      <p>La ceremonia y la fiesta son en el mismo lugar.</p>
+      <div class="mapa" id="mapa">
+        <iframe src={boda.mapaIncrustado} title={`Mapa de ${boda.lugar}`} loading="lazy" tabindex="-1" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        {/* Tapa el mapa: así el scroll no se traba adentro y tocarlo abre Google Maps. */}
+        <a href={boda.mapa} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+      </div>
+      <div class="botones">
+        <a class="boton" href={boda.mapa} target="_blank" rel="noopener">Cómo llegar</a>
+        <a class="boton claro" href="/casamiento.ics">Agendar</a>
+      </div>
+      <ul class="consejos">
+        <li><strong>El lunes 16 es feriado.</strong> Podés quedarte hasta el final.</li>
+        <li><strong>Traé abrigo.</strong> Es agosto. La carpa y la bolsa de dormir, esta vez no.</li>
+      </ul>
+    </section>
+
+    <section class="ropa" data-fondo="0.5:menta">
+      <h2 class="titulo">Vení como quieras,<br />menos en pastel</h2>
+      <div class="telas">
+        <figure class="telas-no">
+          <div>{pasteles.map((p) => <span style={`background: var(--${p})`} />)}</div>
+          <figcaption>Estos los usamos nosotros</figcaption>
+        </figure>
+        <figure>
+          <div>{fuertes.map((c) => <span style={`background: ${c}`} />)}</div>
+          <figcaption>Todo el resto es tuyo</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="regalo" data-fondo="0.5:lila">
+      <Firulete modelo="corona" class="ancho" />
+      <h2 class="titulo">Tu mejor regalo es el valor de la tarjeta y tu presencia</h2>
+      <p>Cuando confirmes te mostramos cuánto es y a dónde transferir.</p>
+      <Firulete modelo="rubrica" class="chico" />
+      <p class="credito">Música: Vivaldi, <a href="https://commons.wikimedia.org/wiki/File:11_-_Vivaldi_Winter_mvt_2_Largo_-_John_Harrison_violin.ogg" target="_blank" rel="noopener">El invierno</a>, por John Harrison (adaptada, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>)</p>
+    </section>
+
+    <section class="final" data-final data-fondo="0:lila 0.16:anochecer 0.34:negro 1:negro" aria-label="Cuenta regresiva">
+      <div class="final-fijo">
+        <img class="final-foto" src="/fotos/noche.webp" alt="Marito y Anabella de noche, con la cara iluminada" width="841" height="762" loading="lazy" />
+        <p class="final-frase">Y de golpe,<br />silencio.</p>
+        <div class="final-cuerda" aria-hidden="true"><i></i><i></i></div>
+        <div class="final-niebla" aria-hidden="true"></div>
+        <div class="kuka">
+          <div class="kuka-mira">
+            <img src="/fotos/kuka-mira.webp" alt="Kuka mirando fijo desde la oscuridad" width="781" height="760" loading="lazy" />
+            <i class="ojo" style="left: 34.3%; top: 33.3%"></i><i class="ojo" style="left: 58.5%; top: 27.2%"></i>
+          </div>
+          <img class="kuka-sonrie" src="/fotos/kuka-sonrie.webp" alt="" width="786" height="760" loading="lazy" />
+          <img class="kuka-corre" src="/fotos/kuka-corre.webp" alt="" width="266" height="272" loading="lazy" />
+        </div>
+        <div class="final-cuenta">
+          <h2>Marito y Anabella<br />se casarán en</h2>
+          <CuentaRegresiva client:load hasta={boda.inicio} />
+          <p class="lema">Y Kuka lo sabe</p>
+          <a class="confirmar" href="/confirmar">Confirmar asistencia</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import { iniciar } from '../lib/escena.ts';
+    iniciar();
+  </script>
+</Base>

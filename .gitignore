@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.env
+.DS_Store
+fotos mario ana
+copias
+.claude
+# Nombres de los invitados: no van a un repositorio. Se arma con "npm run lista".
+db/invitados.sql

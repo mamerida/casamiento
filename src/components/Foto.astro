@@ -1,0 +1,13 @@
+---
+import type { Foto } from '../lib/boda.ts';
+
+interface Props extends Foto { orden: number }
+const { foto, alt, frase, ancha, orden } = Astro.props;
+---
+<figure class:list={['foto', { ancha }]} style={`z-index: ${orden}`}>
+  <div class="foto-papel">
+    <img src={`/fotos/${foto}.webp`} alt={alt} width={ancha ? 1120 : 900} height={ancha ? 700 : 900} />
+    <slot />
+  </div>
+  <figcaption>{frase}</figcaption>
+</figure>

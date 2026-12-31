@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Panel from '../components/Panel.tsx';
+import { leerEstado } from '../lib/estado.ts';
+import { haySesion } from '../lib/sesion.ts';
+import '../styles/panel.css';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+const estado = haySesion(Astro.cookies) ? await leerEstado() : null;
+---
+<Base titulo="Panel del casamiento" pestana="Panel del casamiento" descripcion="Panel privado" color="#f6f1fb">
+  <Panel client:load inicial={estado} />
+</Base>
