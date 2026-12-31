@@ -218,9 +218,14 @@ export function iniciar() {
 
   seguir.addEventListener('click', () =>
     scrollBy({ top: (mazo.offsetHeight - alto) / fotos.length, behavior: 'smooth' }));
+  document.querySelector('.bajar')!.addEventListener('click', (e) => {
+    e.preventDefault(); // así el link que compartan no queda con #fotos
+    document.getElementById('fotos')!.scrollIntoView({ behavior: quieto.matches ? 'instant' : 'smooth' });
+  });
   // Quien navega con teclado o lector de pantalla no queda encerrado.
   main.addEventListener('focusin', (e) => {
-    if (trabado && !mazo.contains(e.target as Node)) destrabar();
+    const pasoElMazo = mazo.compareDocumentPosition(e.target as Node) & Node.DOCUMENT_POSITION_FOLLOWING;
+    if (trabado && pasoElMazo && !mazo.contains(e.target as Node)) destrabar();
   });
   addEventListener('scroll', pedir, { passive: true });
   addEventListener('resize', medir);

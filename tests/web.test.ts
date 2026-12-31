@@ -119,6 +119,8 @@ test('la invitación abre con los nombres, el nombre de la pestaña y Kuka al fi
   assert.match(html, /rel="icon" href="\/kuka\.svg"/);
   assert.match(html, /<h1[^>]*>.*Marito.*Anabella.*<\/h1>/s);
   assert.match(html, /href="\/confirmar"/);
+  assert.match(html, /<a class="bajar" href="#fotos"/); // la señal para que bajen
+  assert.match(html, /id="fotos"/);
   assert.match(html, /id="mapa"/); // a donde lleva "Ver el mapa" después de confirmar
   const fotos = [...html.matchAll(/<img[^>]+src="\/fotos\/([\w-]+)\.webp"/g)].map((m) => m[1]!);
   const mazo = fotos.slice(0, fotos.indexOf('kuka-carta') + 1);
