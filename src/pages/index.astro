@@ -51,6 +51,11 @@ const fuertes = ['#7a1231', '#b5471b', '#1d4a3a', '#123c69', '#3b1f63', '#17161c
   </Fragment>
 
   <Musica client:load />
+  {/* Acompaña hasta la cuenta regresiva: ver escena.ts. */}
+  <a class="bajar" href="#fotos">
+    <span>Deslizá</span>
+    <svg viewBox="0 0 28 34" aria-hidden="true"><path d="M14 2C11.5 11 16 20 14 31M3.5 21C8 23.5 12 27 14 31.5C16 27 20 23.5 24.5 21" /></svg>
+  </a>
 
   <main>
     <header class="portada" data-fondo="0.5:rosa">
@@ -61,10 +66,6 @@ const fuertes = ['#7a1231', '#b5471b', '#1d4a3a', '#123c69', '#3b1f63', '#17161c
         <h1><span>{boda.el}</span> <span class="y">y</span> <span>{boda.ella}</span></h1>
         <p class="portada-datos">Domingo 15 de Agosto de 2027, 13 hs<br />{boda.lugar}</p>
       </div>
-      <a class="bajar" href="#fotos">
-        Deslizá
-        <svg viewBox="0 0 28 34" aria-hidden="true"><path d="M14 2C11.5 11 16 20 14 31M3.5 21C8 23.5 12 27 14 31.5C16 27 20 23.5 24.5 21" /></svg>
-      </a>
     </header>
 
     <section class="robar" id="fotos">

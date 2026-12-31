@@ -33,13 +33,19 @@ section, .portada { position: relative; }
 }
 .portada h1 .y { font: italic 400 .32em/1 var(--titulo); color: var(--tinta); margin: 0; }
 .portada-datos { font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 500; }
-/* Justo arriba del botón de música. */
+/* En la portada va justo arriba del botón de música. Después se achica y ocupa su lugar. */
 .bajar {
-  position: absolute; z-index: 1; left: 50%; translate: -50% 0; bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 3.7rem);
-  display: grid; justify-items: center; gap: .15rem; padding: .3rem .8rem; font-size: 1.3rem; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap;
+  position: absolute; z-index: 19; left: 50%; translate: -50% 0; bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 3.7rem);
+  display: grid; justify-items: center; gap: .15rem; padding: .3rem .8rem; border-radius: 99px;
+  font-size: 1.3rem; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: bottom .4s, opacity .3s, visibility .3s;
 }
-.bajar svg { width: 1.9rem; overflow: visible; fill: none; stroke: var(--violeta); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: bajar 1.7s ease-in-out infinite; }
-@keyframes bajar { 0%, 100% { transform: none; } 50% { transform: translateY(.45rem); } }
+.js .bajar { position: fixed; }
+.bajar.chica { bottom: max(1.1rem, env(safe-area-inset-bottom)); width: 3.1rem; height: 3.1rem; padding: 0; place-content: center; background: var(--papel); box-shadow: 0 6px 24px #43264f33; }
+.bajar.chica span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bajar svg { width: 1.9rem; overflow: visible; fill: none; stroke: var(--violeta); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: flechar 1.7s ease-in-out infinite; }
+.bajar.chica svg { width: 1.45rem; translate: 0 -.2rem; }
+.bajar.oculta { opacity: 0; visibility: hidden; }
+@keyframes flechar { 0%, 100% { transform: none; } 50% { transform: translateY(.45rem); } }
 .esquina { position: absolute; width: clamp(9.5rem, 27vw, 25rem); }
 .esquina.a { left: clamp(.6rem, 2vw, 2rem); top: clamp(.6rem, 2vw, 2rem); }
 .esquina.b { right: clamp(.6rem, 2vw, 2rem); bottom: clamp(.6rem, 2vw, 2rem); rotate: 180deg; }
@@ -210,6 +216,7 @@ html:not(.js) .seguir { display: none; }
 
 @media (max-width: 640px) {
   .portada h1 { font-size: 20.5vw; }
+  .esquina { width: 8rem; }
   .esquina.b { bottom: 5.6rem; }
   .foto { --w: min(86vw, 58svh); top: 46%; }
   .foto.ancha { --w: 94vw; }

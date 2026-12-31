@@ -44,6 +44,7 @@ export function iniciar() {
   const trazos = [...document.querySelectorAll<SVGElement>('[data-dibujar]')];
   const main = document.querySelector('main')!;
   const seguir = mazo.querySelector<HTMLButtonElement>('.seguir')!;
+  const bajar = document.querySelector<HTMLElement>('.bajar')!;
   const tema = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
 
   let claves: { y: number; color: string }[] = [];
@@ -207,8 +208,14 @@ export function iniciar() {
     final.classList.toggle('cuenta-visible', cuenta);
     enFinal = t >= 1200;
 
+    const avance = limitar(y / Math.max(1, rf.top + y));
+    // "Deslizá" acompaña hasta la cuenta regresiva. En el mazo ya está "Robá la siguiente".
+    const enMazo = !quieto.matches && rm.top < alto * 0.05 && rm.bottom > alto * 0.8;
+    bajar.classList.toggle('chica', avance > 0.015); // a la vez que se corre la música
+    bajar.classList.toggle('oculta', enMazo || rf.top < alto * 0.2);
+
     dispatchEvent(new CustomEvent('boda:escena', {
-      detail: { avance: limitar(y / Math.max(1, rf.top + y)), velocidad, final: enFinal, cuenta },
+      detail: { avance, velocidad, final: enFinal, cuenta },
     }));
     // Sigue solo mientras algo se esté acomodando.
     if (esperando || velocidad > 0.01 || (reloj >= 0 && !cuenta) || (mazoSuave !== meta && !quieto.matches)) pedir();
@@ -218,14 +225,15 @@ export function iniciar() {
 
   seguir.addEventListener('click', () =>
     scrollBy({ top: (mazo.offsetHeight - alto) / fotos.length, behavior: 'smooth' }));
-  document.querySelector('.bajar')!.addEventListener('click', (e) => {
+  bajar.addEventListener('click', (e) => {
     e.preventDefault(); // así el link que compartan no queda con #fotos
-    document.getElementById('fotos')!.scrollIntoView({ behavior: quieto.matches ? 'instant' : 'smooth' });
+    const behavior = quieto.matches ? 'instant' : 'smooth';
+    if (bajar.classList.contains('chica')) scrollBy({ top: alto * 0.8, behavior });
+    else document.getElementById('fotos')!.scrollIntoView({ behavior });
   });
   // Quien navega con teclado o lector de pantalla no queda encerrado.
   main.addEventListener('focusin', (e) => {
-    const pasoElMazo = mazo.compareDocumentPosition(e.target as Node) & Node.DOCUMENT_POSITION_FOLLOWING;
-    if (trabado && pasoElMazo && !mazo.contains(e.target as Node)) destrabar();
+    if (trabado && !mazo.contains(e.target as Node)) destrabar();
   });
   addEventListener('scroll', pedir, { passive: true });
   addEventListener('resize', medir);
