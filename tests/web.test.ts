@@ -132,6 +132,13 @@ test('las demás páginas públicas y los archivos que usan responden', async ()
   }
 });
 
+test('el formulario primero pregunta si vienen, y nada más', async () => {
+  const html = await (await ver('/confirmar')).text();
+  const formulario = html.slice(html.indexOf('<form'), html.indexOf('</form>'));
+  assert.match(formulario, /Sí, voy.*No puedo/s);
+  assert.doesNotMatch(formulario, /nombre y apellido|WhatsApp|DNI|<textarea|<button/);
+});
+
 test('al confirmar se guarda la respuesta y se muestra cuánto pagar', async () => {
   const { total, transferencia, respuesta } = await confirma('Olga Prueba', '261 555 0001', [
     persona('Olga Prueba', 'adulto', 'Celiaquía (sin TACC)'), persona('Raúl Prueba', 'adulto', '', 'Vegano'),

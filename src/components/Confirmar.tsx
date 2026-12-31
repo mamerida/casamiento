@@ -131,6 +131,7 @@ export default function Confirmar({ valor }: { valor: number }) {
     } catch { /* sin memoria del navegador, se empieza de cero */ }
   }, []);
 
+  const elegir = (viene: boolean) => { setAsiste(viene); setError(''); };
   const personas: Persona[] = [{ nombre, tipo: 'adulto', dni, celular: telefono, ...comida }, ...otros.map(({ clave: _, ...p }) => p)];
   const cambiar = (k: number, c: Partial<Persona>) => setOtros((o) => o.map((p) => (p.clave === k ? { ...p, ...c } : p)));
 
@@ -161,25 +162,36 @@ export default function Confirmar({ valor }: { valor: number }) {
   if (listo) {
     return <Final listo={listo} valor={valor} otraVez={() => {
       try { localStorage.removeItem(GUARDADO); } catch { /* nada */ }
+      setAsiste(null);
       setListo(null);
     }} />;
   }
 
   return (
     <form className="hoja" onSubmit={enviar}>
-      <div className="campo"><label>Tu nombre y apellido
-        <input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" maxLength={80} required />
-      </label></div>
-      <div className="campo"><label>Tu numero de WhatsApp
-        <input value={telefono} onChange={(e) => setTelefono(e.target.value)} type="tel" autoComplete="tel" maxLength={30} required aria-describedby="ayuda-tel" />
-      </label><p id="ayuda-tel" className="chica">Nos sirve para encontrarte en la lista.</p></div>
+      <fieldset className="opciones">
+        <legend className="solo-lector">¿Vas a venir?</legend>
+        <label className={asiste === true ? 'elegida' : ''}><input type="radio" name="asiste" checked={asiste === true} onChange={() => elegir(true)} />Sí, voy</label>
+        <label className={asiste === false ? 'elegida' : ''}><input type="radio" name="asiste" checked={asiste === false} onChange={() => elegir(false)} />No puedo</label>
+      </fieldset>
       <div className="trampa" aria-hidden="true"><label>Sitio web<input name="sitio" tabIndex={-1} autoComplete="off" /></label></div>
 
-      <fieldset className="opciones">
-        <legend>¿Vas a venir?</legend>
-        <label className={asiste === true ? 'elegida' : ''}><input type="radio" name="asiste" checked={asiste === true} onChange={() => setAsiste(true)} />Sí, voy</label>
-        <label className={asiste === false ? 'elegida' : ''}><input type="radio" name="asiste" checked={asiste === false} onChange={() => setAsiste(false)} />No puedo</label>
-      </fieldset>
+      {asiste === false && (
+        <div className="campo">
+          <h2>Más torta para Kuka</h2>
+          <p>Decinos quién sos, así no te guardamos el plato.</p>
+        </div>
+      )}
+
+      {/* El resto se pide recién cuando contestan. */}
+      {asiste !== null && <>
+        <div className="campo"><label>Tu nombre y apellido
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" maxLength={80} required />
+        </label></div>
+        <div className="campo"><label>Tu numero de WhatsApp
+          <input value={telefono} onChange={(e) => setTelefono(e.target.value)} type="tel" autoComplete="tel" maxLength={30} required aria-describedby="ayuda-tel" />
+        </label><p id="ayuda-tel" className="chica">Nos sirve para encontrarte en la lista.</p></div>
+      </>}
 
       {asiste && (
         <section className="quienes" aria-label="Quiénes vienen">
@@ -229,12 +241,14 @@ export default function Confirmar({ valor }: { valor: number }) {
         </section>
       )}
 
-      <div className="campo"><label>¿Nos querés decir algo? (opcional)
-        <textarea value={mensaje} onChange={(e) => setMensaje(e.target.value)} rows={3} maxLength={600} />
-      </label></div>
+      {asiste !== null && (
+        <div className="campo"><label>¿Nos querés decir algo? (opcional)
+          <textarea value={mensaje} onChange={(e) => setMensaje(e.target.value)} rows={3} maxLength={600} />
+        </label></div>
+      )}
 
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="boton grande" disabled={enviando}>{enviando ? 'Enviando…' : asiste === false ? 'Avisar que no voy' : 'Confirmar'}</button>
+      {asiste !== null && <button className="boton grande" disabled={enviando}>{enviando ? 'Enviando…' : asiste ? 'Confirmar' : 'Avisar que no voy'}</button>}
     </form>
   );
 }
