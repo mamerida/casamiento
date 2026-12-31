@@ -176,6 +176,8 @@ export default function Confirmar({ valor }: { valor: number }) {
       </fieldset>
       <div className="trampa" aria-hidden="true"><label>Sitio web<input name="sitio" tabIndex={-1} autoComplete="off" /></label></div>
 
+      {asiste === false && <h2>Más torta para Kuka</h2>}
+
       {/* El resto se pide recién cuando contestan. */}
       {asiste !== null && <>
         <div className="campo"><label>Tu nombre y apellido
