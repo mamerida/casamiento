@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import type { TransactionSql } from 'postgres';
 import { sql } from '../../../lib/db.ts';
 import { leerEstado, leerPrecio } from '../../../lib/estado.ts';
 import { atender, entero, ErrorUsuario, json, texto } from '../../../lib/http.ts';
@@ -29,12 +30,31 @@ function leerLista(v: unknown) {
   });
 }
 
+/**
+ * El tilde "No viene a la fiesta": deja al grupo igual que si hubiera avisado por el formulario.
+ * Si ya había confirmado, su respuesta deja de contar pero conserva a las personas, así al sacar
+ * el tilde vuelve como estaba. Un "no" del formulario nunca trae personas.
+ */
+async function marcarSiViene(tx: TransactionSql, grupo: number, noViene: boolean) {
+  const suyas = await tx`SELECT asiste, personas <> '[]' AS con_personas FROM respuestas WHERE grupo_id = ${grupo} AND NOT descartada`;
+  if (noViene) {
+    if (suyas.length) await tx`UPDATE respuestas SET asiste = false WHERE grupo_id = ${grupo} AND NOT descartada`;
+    else await tx`INSERT INTO respuestas (grupo_id, nombre, telefono, asiste, a_mano, es_ejemplo)
+                  SELECT id, nombre, telefono, false, true, es_ejemplo FROM grupos WHERE id = ${grupo}`;
+  } else if (!suyas.some((r) => r.asiste)) {
+    if (suyas.some((r) => r.con_personas)) await tx`UPDATE respuestas SET asiste = true WHERE grupo_id = ${grupo} AND NOT descartada AND personas <> '[]'`;
+    else await tx`UPDATE respuestas SET descartada = true WHERE grupo_id = ${grupo}`;
+  }
+}
+
 const acciones: Record<string, (d: Datos) => Promise<unknown>> = {
-  'grupo-guardar': async (d) => {
+  'grupo-guardar': (d) => sql.begin(async (tx) => {
     const g = leerGrupo(d);
-    if (d.id) await sql`UPDATE grupos SET ${sql(g)} WHERE id = ${id(d.id)}`;
-    else await sql`INSERT INTO grupos ${sql(g)}`;
-  },
+    if (!d.id) return tx`INSERT INTO grupos ${tx(g)}`;
+    await tx`UPDATE grupos SET ${tx(g)} WHERE id = ${id(d.id)}`;
+    // Solo llega si cambiaron el tilde.
+    if (typeof d.noViene === 'boolean') await marcarSiViene(tx, id(d.id), d.noViene);
+  }),
   'grupo-lista': async (d) => {
     await sql`INSERT INTO grupos ${sql(leerLista(d.lista))}`;
   },
@@ -54,8 +74,10 @@ const acciones: Record<string, (d: Datos) => Promise<unknown>> = {
   // Sus respuestas no se borran: vuelven a la bandeja de "sin matchear".
   'grupo-borrar': (d) => sql`DELETE FROM grupos WHERE id = ${id(d.id)}`,
 
-  'respuesta-vincular': (d) =>
-    sql`UPDATE respuestas SET grupo_id = ${d.grupoId === null ? null : id(d.grupoId)} WHERE id = ${id(d.id)}`,
+  // Al sacarla de un grupo marcado como que no viene, vuelve a decir lo que había contestado la persona.
+  'respuesta-vincular': (d) => (d.grupoId === null
+    ? sql`UPDATE respuestas SET grupo_id = NULL, asiste = asiste OR personas <> '[]' WHERE id = ${id(d.id)}`
+    : sql`UPDATE respuestas SET grupo_id = ${id(d.grupoId)} WHERE id = ${id(d.id)}`),
   'respuesta-descartar': (d) => sql`UPDATE respuestas SET descartada = true WHERE id = ${id(d.id)}`,
   // Alguien que confirmó y no estaba en la lista: lo suma con los datos del formulario.
   'respuesta-sumar': (d) => sql.begin(async (tx) => {

@@ -305,6 +305,55 @@ test('una respuesta anotada a mano cuenta igual que una de la web', async () => 
   assert.equal(buscar(e, 'Grupo Que No Va')!.situacion, 'no va');
 });
 
+/** Lo que manda "Editar" al guardar. `noViene` va solo si cambiaron el tilde. */
+const editar = async (g: Grupo, cambios: Record<string, unknown> = {}) =>
+  buscar(await panel('grupo-guardar', { id: g.id, nombre: g.nombre, lugares: String(g.lugares), telefono: g.telefono, integrantes: g.integrantes, notas: g.notas, ...cambios }), g.nombre)!;
+const cuenta = (g: Grupo) => [g.situacion, g.confirmados, g.pendiente, g.pagado, g.lugares, g.respuestas.length];
+
+test('el tilde "No viene" deja al grupo igual que si hubiera avisado por la web', async () => {
+  const web = await nuevoGrupo('Ausente Web', 3, '261 555 0017');
+  await enviar('/api/confirmar', { nombre: 'Ausente Web', telefono: '261 555 0017', asiste: false, mensaje: '', demora: 9000 }, '');
+  const aviso = (await panel('respuesta-vincular', { id: 1_999_999_999, grupoId: null })).sinMatchear.find((r) => r.nombre === 'Ausente Web')!;
+  const porWeb = buscar(await panel('respuesta-vincular', { id: aviso.id, grupoId: web.id }), 'Ausente Web')!;
+
+  const mano = await nuevoGrupo('Ausente Tilde', 3, '261 555 0018');
+  const porTilde = await editar(mano, { noViene: true });
+  assert.deepEqual(cuenta(porTilde), ['no va', 0, 0, 0, 3, 1]);
+  assert.deepEqual(cuenta(porTilde), cuenta(porWeb));
+  const { nombre, telefono, asiste, personas } = porTilde.respuestas[0]!;
+  assert.deepEqual({ nombre, telefono, asiste, personas }, { nombre: 'Ausente Tilde', telefono: '261 555 0018', asiste: false, personas: [] });
+
+  // Guardar de nuevo no repite la respuesta, y sacar el tilde lo deja sin responder.
+  assert.deepEqual(cuenta(await editar(mano, { noViene: true })), cuenta(porTilde));
+  for (const g of [mano, web]) assert.deepEqual(cuenta(await editar(g, { noViene: false })), ['sin responder', 0, 0, 0, 3, 0]);
+});
+
+test('si ya había confirmado, el tilde lo saca de la cuenta y al sacarlo vuelve todo', async () => {
+  const g = await nuevoGrupo('Se Arrepiente', 2, '261 555 0019');
+  const { respuesta } = await confirma('Se Arrepiente', '261 555 0019', [persona('Sara Arrepiente', 'adulto', 'Celiaquía (sin TACC)'), persona('Nene Arrepiente', 'menor')]);
+  await panel('respuesta-vincular', { id: respuesta.id, grupoId: g.id });
+  const antes = buscar(await panel('pago-registrar', { grupoId: g.id, monto: 1000, fecha: hoy() }), 'Se Arrepiente')!;
+  assert.equal(antes.confirmados, 2);
+
+  assert.deepEqual(cuenta(await editar(g, { noViene: true })), ['no va', 0, 0, 1000, 2, 1]);
+  assert.deepEqual(await editar(g, { noViene: false }), antes);
+
+  // Si la respuesta era de otro grupo, al sacarla vuelve a decir que sí.
+  await editar(g, { noViene: true });
+  const e = await panel('respuesta-vincular', { id: respuesta.id, grupoId: null });
+  assert.deepEqual(e.sinMatchear.find((r) => r.id === respuesta.id)!.personas, respuesta.personas);
+  assert.equal(e.sinMatchear.find((r) => r.id === respuesta.id)!.asiste, true);
+});
+
+test('editar otra cosa no toca las respuestas, aunque uno venga y el otro no', async () => {
+  const g = await nuevoGrupo('Pareja Mixta', 2);
+  await panel('respuesta-anotar', { grupoId: g.id, adultos: '1', menores: '0', bebes: '0' });
+  const antes = buscar(await panel('respuesta-anotar', { grupoId: g.id, adultos: '0', menores: '0', bebes: '0' }), 'Pareja Mixta')!;
+  assert.deepEqual(cuenta(antes), ['debe', 1, VALOR_TARJETA, 0, 2, 2]);
+  assert.deepEqual(await editar(g, { notas: 'Mesa 4' }), { ...antes, notas: 'Mesa 4' });
+  assert.deepEqual(cuenta(await editar(g, { noViene: false })), cuenta(antes));
+});
+
 test('borrar un grupo no pierde la respuesta: vuelve a la bandeja', async () => {
   const g = await nuevoGrupo('Grupo Borrado');
   const { respuesta } = await confirma('Vuelve Prueba', '261 555 0010');

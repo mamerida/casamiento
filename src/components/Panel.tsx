@@ -59,7 +59,7 @@ function Dialogo({ titulo, cerrar, children }: { titulo: string; cerrar: () => v
 }
 
 function Personas({ r }: { r: Respuesta }) {
-  if (!r.asiste) return <p>No viene.</p>;
+  if (!r.asiste) return <p>No viene.{r.personas.length > 0 && ` Antes había confirmado ${plural(r.personas.length, 'persona', 'personas')}.`}</p>;
   return (
     <ul className="personas">
       {r.personas.map((p, i) => <li key={i}>{p.nombre}{EDAD[p.tipo] && <em> {EDAD[p.tipo]}</em>}{p.restriccion && <strong className="cuidado">{p.restriccion}</strong>}{p.preferencia && <strong>{p.preferencia}</strong>}
@@ -255,6 +255,20 @@ export default function Panel({ inicial }: { inicial: Estado | null }) {
     }
   };
   const abrir = (v: Ventana) => { setAviso(''); setVentana(v); };
+  const guardarGrupo = (g?: Grupo) => (e: SubmitEvent<HTMLFormElement>) => {
+    const datos = campos(e);
+    const lugares = Number(datos.lugares);
+    const noViene = 'noViene' in datos;
+    const cambio = g !== undefined && noViene !== (g.situacion === 'no va');
+    const preguntas = [
+      g && lugares !== g.lugares && `¿Cambiar los invitados de ${g.nombre} de ${g.lugares} a ${lugares}?`,
+      cambio && noViene && g.confirmados > 0 && `${g.nombre} ya tenía ${plural(g.confirmados, 'persona confirmada', 'personas confirmadas')}. ¿Marcar que no viene?${g.pagado ? ` Los ${pesos(g.pagado)} que pagó quedan anotados.` : ''}`,
+      cambio && !noViene && g.respuestas.some((r) => !r.aMano) && !g.respuestas.some((r) => r.personas.length)
+        && `${g.nombre} avisó desde la web que no viene. ¿Sacar esa respuesta? El grupo vuelve a "Sin responder".`,
+    ];
+    if (!preguntas.every((p) => !p || confirm(p))) return e.preventDefault();
+    void guardar('grupo-guardar', { id: g?.id, noViene: cambio ? noViene : undefined })(e);
+  };
   /** Guarda y cierra la ventana solo si salió bien. */
   const guardar = (accion: string, extra: Record<string, unknown> = {}) => async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -372,13 +386,15 @@ export default function Panel({ inicial }: { inicial: Estado | null }) {
 
       {ventana?.tipo === 'grupo' && (
         <Dialogo titulo={ventana.grupo ? 'Editar grupo' : 'Agregar grupo'} cerrar={() => setVentana(null)}>
-          <form onSubmit={(e) => {
-            const g = ventana.grupo;
-            const ahora = Number(campos(e).lugares);
-            if (g && ahora !== g.lugares && !confirm(`¿Cambiar los invitados de ${g.nombre} de ${g.lugares} a ${ahora}?`)) return e.preventDefault();
-            void guardar('grupo-guardar', { id: g?.id })(e);
-          }}>
+          <form onSubmit={guardarGrupo(ventana.grupo)}>
             <CamposGrupo g={ventana.grupo} />
+            {ventana.grupo && (
+              <label className="opcion">
+                <input type="checkbox" name="noViene" defaultChecked={ventana.grupo.situacion === 'no va'} />
+                <span>No viene a la fiesta</span>
+                <small>Queda igual que si lo hubiera avisado en el formulario.</small>
+              </label>
+            )}
             {mal}
             <div className="pie">
               <button className="boton">Guardar</button>
