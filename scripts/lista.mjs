@@ -1,5 +1,7 @@
-// Pasa la lista de la base local a db/invitados.sql, con lo que hayan corregido
-// en el panel: npm run lista
+// Pasa la lista de la base local, con lo que hayan corregido en el panel, a dos
+// archivos: npm run lista
+//   db/invitados.txt  para copiar en el panel publicado, con "Pegar una lista"
+//   db/invitados.sql  para cargarla directo en la base
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
@@ -41,4 +43,13 @@ SELECT count(*) AS invitaciones_agregadas, coalesce(sum(lugares), 0) AS personas
 
 COMMIT;
 `);
-console.log(`${salida}: ${lista.length} invitaciones, ${personas} personas.`);
+
+// El mismo formato que lee "Pegar una lista": nombre; lugares; teléfono; integrantes
+const limpio = (s) => s.replace(/[;\s]+/g, (x) => (x.includes(';') ? ', ' : ' ')).trim();
+const texto = salida.replace(/\.sql$/, '.txt');
+writeFileSync(texto, lista.map(([nombre, lugares, integrantes, telefono]) =>
+  [limpio(nombre), lugares, limpio(telefono), limpio(integrantes)].join('; ').replace(/[; ]+$/, '')).join('\n') + '\n');
+
+console.log(`${salida} y ${texto}: ${lista.length} invitaciones, ${personas} personas.`);
+const conNotas = lista.filter((g) => g[4]).length;
+if (conNotas) console.log(`Ojo: ${conNotas} tienen notas, y esas van solo en el .sql.`);

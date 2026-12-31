@@ -31,6 +31,10 @@ const enPostgres = async (...ordenes: string[]) => {
   try { for (const o of ordenes) await pg.unsafe(o); } finally { await pg.end(); }
 };
 
+/** Lo que corre el contenedor al arrancar. */
+const prepararBase = () => execFileSync(process.execPath, ['scripts/base.mjs'],
+  { encoding: 'utf8', env: { PATH: process.env.PATH, DATABASE_URL: `${servidorDb}/${BASE}` } });
+
 before(async () => {
   try {
     await enPostgres(`DROP DATABASE IF EXISTS ${BASE} WITH (FORCE)`, `CREATE DATABASE ${BASE}`);
@@ -38,7 +42,7 @@ before(async () => {
     throw new Error('No pude usar Postgres. ¿Está levantado? Probá con: docker compose up -d db', { cause: e });
   }
   sql = postgres(`${servidorDb}/${BASE}`, { max: 1, onnotice: () => {} });
-  await sql.unsafe(readFileSync('db/schema.sql', 'utf8'));
+  prepararBase();
 
   web = spawn(process.execPath, ['dist/server/entry.mjs'], {
     env: {
@@ -97,6 +101,13 @@ async function confirma(nombre: string, telefono: string, personas = [persona(no
   const e = await panel('respuesta-vincular', { id: 1_999_999_999, grupoId: null }); // no cambia nada: trae el estado
   return { ...(await r.json()), respuesta: e.sinMatchear.find((x) => x.nombre === nombre)! };
 }
+
+test('al volver a publicar, la base conserva todo lo que tenía', async () => {
+  const g = await nuevoGrupo('Sigue Acá', 4);
+  assert.match(prepararBase(), /ya tiene sus tablas/);
+  assert.equal((await sql`SELECT lugares FROM grupos WHERE id = ${g.id}`)[0]?.lugares, 4);
+  assert.throws(() => execFileSync(process.execPath, ['scripts/base.mjs'], { env: { PATH: process.env.PATH }, stdio: 'pipe' }), /Falta DATABASE_URL/);
+});
 
 // ---------- Lo que ven los invitados ----------
 
@@ -242,7 +253,16 @@ test('"npm run lista" guarda la lista y se puede cargar dos veces sin repetir a 
     assert.deepEqual(await leer(), original);
     await sql.unsafe(carga);
     assert.deepEqual(await leer(), original);
+
+    // La versión para pegar en el panel trae lo mismo, menos las notas.
+    await sql.unsafe('DROP TABLE pg_temp.grupos; CREATE TEMP TABLE antes AS SELECT max(id) AS id FROM public.grupos');
+    await panel('grupo-lista', { lista: readFileSync(join(carpeta, 'invitados.txt'), 'utf8') });
+    const pegados = await sql`SELECT nombre, lugares, integrantes, telefono FROM grupos WHERE id > (SELECT id FROM antes) ORDER BY nombre`;
+    assert.deepEqual(pegados.map((f) => ({ ...f })),
+      original.map(({ notas: _, ...g }) => ({ ...g, integrantes: g.integrantes.replaceAll(';', ',') })));
+    await sql`DELETE FROM grupos WHERE id > (SELECT id FROM antes)`;
   } finally {
+    await sql.unsafe('DROP TABLE IF EXISTS pg_temp.antes');
     await sql.unsafe('DROP TABLE IF EXISTS pg_temp.grupos');
     rmSync(carpeta, { recursive: true });
   }

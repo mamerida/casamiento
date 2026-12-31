@@ -7,4 +7,4 @@ fotos mario ana
 copias
 .claude
 # Nombres de los invitados: no van a un repositorio. Se arma con "npm run lista".
-db/invitados.sql
+db/invitados.*
