@@ -17,8 +17,8 @@ Astro.response.headers.set('Cache-Control', 'private, no-cache');
 const mazo = [...mano.map((m) => fotos.find((f) => f.foto === m)!), fotoKuka];
 
 const base = sitio(Astro.url);
-const titulo = 'Casamiento de Marito y Anabella | 15 de agosto de 2027';
-const descripcion = `¡Nos casamos! ${boda.nombresCompletos} te invitan el ${boda.fechaLarga} a las 13 h en ${boda.lugar}, ${boda.zona}. Confirmá tu asistencia.`;
+const titulo = 'Casamiento de Marito y Anabella | 15 de Agosto de 2027';
+const descripcion = `¡Nos casamos! ${boda.nombresCompletos} te invitan el ${boda.fechaLarga} a las 13 hs en ${boda.lugar}, ${boda.zona}. Confirmá tu asistencia.`;
 const datos = {
   '@context': 'https://schema.org',
   '@type': 'Event',
@@ -59,7 +59,7 @@ const fuertes = ['#7a1231', '#b5471b', '#1d4a3a', '#123c69', '#3b1f63', '#17161c
       <div class="portada-centro">
         <p class="portada-previa">Nos casamos</p>
         <h1><span>{boda.el}</span> <span class="y">y</span> <span>{boda.ella}</span></h1>
-        <p class="portada-datos">Domingo 15 de agosto de 2027, 13 h<br />{boda.lugar}</p>
+        <p class="portada-datos">Domingo 15 de Agosto de 2027, 13 hs<br />{boda.lugar}</p>
       </div>
     </header>
 
@@ -82,7 +82,7 @@ const fuertes = ['#7a1231', '#b5471b', '#1d4a3a', '#123c69', '#3b1f63', '#17161c
 
     <section class="cuando" data-fondo="0.45:manteca">
       <Firulete modelo="lazo" class="medio" />
-      <h2 class="titulo">Domingo 15 de agosto, 13 h</h2>
+      <h2 class="titulo">Domingo 15 de Agosto, 13 hs</h2>
       <p class="lugar">{boda.lugar}, {boda.zona}</p>
       <p>{boda.direccion}</p>
       <p>La ceremonia y la fiesta son en el mismo lugar.</p>

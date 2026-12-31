@@ -6,7 +6,7 @@ export const boda = {
   /** 13 h de Argentina */
   inicio: '2027-08-15T13:00:00-03:00',
   fin: '2027-08-16T00:00:00-03:00',
-  fechaLarga: 'domingo 15 de agosto de 2027',
+  fechaLarga: 'domingo 15 de Agosto de 2027',
   lugar: 'Finca Martínez',
   zona: 'Mendoza',
   direccion: 'Castro Barros 1747, Coquimbito',
@@ -25,11 +25,11 @@ export type Foto = { foto: string; alt: string; frase: string; ancha?: boolean }
 export const fotos: Foto[] = [
   { foto: 'cordillera', frase: 'La cordillera ya confirmó.\n¿Y vos?', alt: 'Marito y Anabella abrazados frente a la cordillera nevada' },
   { foto: 'montana', ancha: true, frase: 'Nos casamos y queremos que estés.', alt: 'Marito y Anabella sonriendo en la montaña' },
-  { foto: 'canon', frase: 'Apuntá: 15 de agosto,\n13 horas.', alt: 'Marito y Anabella al sol, con un cañón detrás' },
+  { foto: 'canon', frase: 'Apuntá: 15 de Agosto,\n13 horas.', alt: 'Marito y Anabella al sol, con un cañón detrás' },
   { foto: 'banco', frase: 'En el banco entramos dos.\nEn la finca, todos.', alt: 'Marito y Anabella sentados en un banco de troncos' },
   { foto: 'manada', ancha: true, frase: 'Subite atrás, al lado del perro.', alt: 'Marito y Anabella en el auto, con un perro en el asiento de atrás' },
   { foto: 'brindis', frase: 'Con copa o con lata, brindamos con vos.', alt: 'Marito y Anabella abrazados, con una lata en primer plano' },
-  { foto: 'cine', frase: 'Próximo estreno:\n15 de agosto.', alt: 'Marito y Anabella en las butacas del cine' },
+  { foto: 'cine', frase: 'Próximo estreno:\n15 de Agosto.', alt: 'Marito y Anabella en las butacas del cine' },
   { foto: 'drama', frase: 'Nuestra cara si no venís.', alt: 'Marito y Anabella haciendo trompita, muy dramáticos' },
   { foto: 'fiesta', frase: 'Esto fue el ensayo.\nEl 15 va en serio.', alt: 'Anabella con una vincha de corazones y Marito con anteojos de fuego' },
   { foto: 'mejilla', frase: 'En la foto entró media cara.\nEn la fiesta entran todos.', alt: 'Anabella tirando un beso y media cara de Marito' },

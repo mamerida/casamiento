@@ -21,7 +21,7 @@ const tramo = (x: number, a: number, b: number) => limitar((x - a) / (b - a));
 /** Cuándo aparece la cuenta regresiva, en milisegundos desde que empieza el final. */
 const FIN_ESCENA = 7200;
 /** Cuánto se queda quieta cada foto, ya revelada, antes de poder robar la siguiente. */
-const PAUSA_FOTO = 1000;
+const PAUSA_FOTO = 650;
 /** La de Kuka dura más: le tienen que brillar los ojos. */
 const PAUSA_KUKA = 1700;
 const VISTAS = 'boda-fotos-vistas';
@@ -160,7 +160,7 @@ export function iniciar() {
   };
   const perseguir = (actual: number, meta: number, dt: number, r: DOMRect) => {
     if (r.bottom < 0 || r.top > alto) return meta;
-    const tope = dt / (1500 * fotos.length); // una foto cada segundo y medio, como mucho
+    const tope = dt / (1000 * fotos.length); // una foto por segundo, como mucho
     const nuevo = actual + limitar((meta - actual) * (1 - Math.exp(-dt / 110)), -tope * 2, tope);
     return Math.abs(meta - nuevo) < 0.0004 ? meta : nuevo;
   };

@@ -80,7 +80,7 @@ export function hacerPdf(estado: Estado): Promise<Buffer> {
 
   escribir('Invitados confirmados', 25, { negrita: true });
   escribir(`Casamiento de ${boda.nombresCompletos}`, 13);
-  escribir(`${boda.fechaLarga[0]!.toUpperCase()}${boda.fechaLarga.slice(1)}, 13 h. ${boda.lugar}, ${boda.direccion}, ${boda.zona}.`, 11, { color: GRIS });
+  escribir(`${boda.fechaLarga[0]!.toUpperCase()}${boda.fechaLarga.slice(1)}, 13 hs. ${boda.lugar}, ${boda.direccion}, ${boda.zona}.`, 11, { color: GRIS });
   escribir(`Lista del ${ahora()} h.${estado.hayEjemplos ? ' Incluye gente de ejemplo.' : ''}`, 11, { color: GRIS, aire: 12 });
 
   const numeros: [string, string, string][] = [
